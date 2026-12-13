@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BUBU & DUDU // OUR MINI STORY</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(circle at top,#240812 0%,#0a0306 68%,#040102 100%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;overflow-x:hidden}
+
+.shell{width:100%;max-width:425px;background:rgba(16,5,10,.95);border:1px solid rgba(244,63,94,.36);border-radius:28px;padding:20px 16px 22px;box-shadow:0 28px 70px rgba(0,0,0,.92),0 0 42px rgba(225,29,72,.22);text-align:center}
+
+/* Header */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.badge{font-size:10px;letter-spacing:2px;color:#fb7185;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.38);padding:4px 10px;border-radius:20px;font-weight:700}
+.step-pill{font-size:10.5px;letter-spacing:1.4px;color:#fcd34d;font-weight:800}
+
+.title{font-size:20px;font-weight:800;color:#fff;margin-bottom:3px}
+.sub{font-size:12px;color:#fecdd3;opacity:.84;margin-bottom:12px}
+
+/* Stage Viewport */
+.stage-wrap{position:relative;width:100%;height:260px;border-radius:22px;overflow:hidden;border:1px solid rgba(244,63,94,.3);background:radial-gradient(circle at 50% 42%,rgba(251,113,133,.14),rgba(8,2,5,.96) 80%);margin-bottom:14px;cursor:pointer}
+#storyCanvas{width:100%;height:100%;display:block}
+.tap-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:9.5px;letter-spacing:1.6px;color:#fef08a;background:rgba(15,5,9,.85);border:1px solid rgba(252,211,77,.42);padding:4px 12px;border-radius:20px;font-weight:800;white-space:nowrap;pointer-events:none}
+
+/* Progress Dots */
+.dots{display:flex;justify-content:center;gap:7px;margin-bottom:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .25s ease}
+.dot.active{width:22px;border-radius:10px;background:#f43f5e;box-shadow:0 0 10px rgba(244,63,94,.6)}
+.dot.done{background:#fcd34d}
+
+/* Caption Card */
+.caption-card{background:rgba(255,255,255,.035);border:1px solid rgba(244,63,94,.26);border-radius:18px;padding:14px 15px;min-height:86px;display:flex;flex-direction:column;justify-content:center;align-items:center;margin-bottom:14px}
+.cap-tag{font-size:9.5px;letter-spacing:1.8px;color:#fcd34d;font-weight:800;margin-bottom:5px;text-transform:uppercase}
+.cap-text{font-size:13px;line-height:1.54;color:#ffe4e6;font-weight:500}
+
+/* Controls */
+.controls{display:flex;gap:10px}
+.btn{flex:1;padding:12px;border-radius:14px;border:1px solid rgba(244,63,94,.32);background:rgba(255,255,255,.04);color:#fecdd3;font-size:11.5px;font-weight:800;letter-spacing:1.3px;cursor:pointer;transition:all .2s ease}
+.btn.primary{border-color:rgba(252,211,77,.5);background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;box-shadow:0 8px 20px rgba(225,29,72,.35)}
+.btn:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <span class="badge">A ♥ S // MINI SKIT</span>
+    <span class="step-pill" id="stepText">SCENE 1 / 6</span>
+  </div>
+  <div class="title">Bubu & Dudu: Our Story</div>
+  <div class="sub">Tap the stage or Next to play each scene</div>
+
+  <div class="stage-wrap" onclick="nextScene()">
+    <canvas id="storyCanvas"></canvas>
+    <div class="tap-hint" id="tapHint">TAP SCENE TO CONTINUE ♥</div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <div class="caption-card">
+    <div class="cap-tag" id="capTag">CHAPTER 01 · THE FIRST HELLO</div>
+    <div class="cap-text" id="capText">Two shy little hearts waving across the screen—that tiny spark that started everything between us.</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" onclick="prevScene()">← BACK</button>
+    <button class="btn primary" id="nextBtn" onclick="nextScene()">NEXT SCENE ♥</button>
+  </div>
+</div>
+
+<script>
+const scenes=[
+  {
+    tag:"CHAPTER 01 · THE FIRST HELLO",
+    text:"Two shy little hearts waving across the screen—that tiny spark that started everything between us.",
+    mode:"wave"
+  },
+  {
+    tag:"CHAPTER 02 · SHARING TREATS",
+    text:"Bubu & Dudu rule #1: the best snacks and sweetest moments always taste better when shared together.",
+    mode:"snack"
+  },
+  {
+    tag:"CHAPTER 03 · PLAYFUL TEASING",
+    text:"Poking cheeks, silly jokes, and nonstop teasing—because nobody makes me laugh the way you do.",
+    mode:"tease"
+  },
+  {
+    tag:"CHAPTER 04 · RAIN OR SHINE",
+    text:"Even when cloudy days show up, we hold the umbrella together and never let go of each other's hand.",
+    mode:"umbrella"
+  },
+  {
+    tag:"CHAPTER 05 · BIG COZY HUG",
+    text:"No matter how busy the world gets, right here with you is always my favorite place to be.",
+    mode:"hug"
+  },
+  {
+    tag:"CHAPTER 06 · ROAD TO DEC 15",
+    text:"Counting down to celebrate the brightest soul in my life—happy birthday in advance, Sam. A ♥ S forever!",
+    mode:"celebrate"
+  }
+];
+
+let idx=0;
+let sceneTime=performance.now();
+const canvas=document.getElementById('storyCanvas');
+const ctx=canvas.getContext('2d');
+let W=0,H=0;
+
+function resize(){
+  const wrap=canvas.parentElement;
+  W=canvas.width=wrap.offsetWidth*2;
+  H=canvas.height=wrap.offsetHeight*2;
+}
+resize();
+window.addEventListener('resize',resize);
+
+let audioCtx=null;
+function chime(step){
+  try{
+    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const scale=[440,493.88,523.25,587.33,659.25,783.99];
+    const f=scale[step%scale.length];
+    const osc=audioCtx.createOscillator();
+    const g=audioCtx.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(f,audioCtx.currentTime);
+    g.gain.setValueAtTime(0.08,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.38);
+    osc.connect(g);g.connect(audioCtx.destination);
+    osc.start();osc.stop(audioCtx.currentTime+0.4);
+  }catch(e){}
+}
+
+function updateUI(){
+  const s=scenes[idx];
+  document.getElementById('stepText').textContent=`SCENE ${idx+1} / ${scenes.length}`;
+  document.getElementById('capTag').textContent=s.tag;
+  document.getElementById('capText').textContent=s.text;
+  document.getElementById('nextBtn').textContent=idx===scenes.length-1?'REPLAY ♥':'NEXT SCENE ♥';
+  document.getElementById('tapHint').textContent=idx===scenes.length-1?'A ♥ S · TAP TO REPLAY':'TAP SCENE TO CONTINUE ♥';
+
+  const dotsEl=document.getElementById('dots');
+  dotsEl.innerHTML=scenes.map((_,i)=>{
+    const cls=i===idx?'dot active':(i<idx?'dot done':'dot');
+    return `<span class="${cls}"></span>`;
+  }).join('');
+}
+
+function nextScene(){
+  idx=(idx+1)%scenes.length;
+  sceneTime=performance.now();
+  chime(idx);
+  if(navigator.vibrate)navigator.vibrate(25);
+  updateUI();
+}
+
+function prevScene(){
+  idx=(idx-1+scenes.length)%scenes.length;
+  sceneTime=performance.now();
+  chime(idx);
+  updateUI();
+}
+
+// Accurate Chubby Bubu (Brown Bear) & Dudu (White Panda) Renderer
+function drawBubuDudu(cx,groundY,scale,type,pose,ts){
+  const isBubu=type==='bubu';
+  const mainCol=isBubu?'#c89666':'#ffffff';
+  const darkCol=isBubu?'#8c5a32':'#1e1619';
+  const outlineCol=isBubu?'#5c3a1e':'#2a2024';
+
+  const bob=Math.sin(ts*0.006+(isBubu?0:1.2))*4*scale;
+  const bodyW=56*scale;
+  const bodyH=52*scale;
+  const headR=46*scale;
+  const bodyY=groundY-bodyH*0.88+bob*0.5;
+  const headY=bodyY-bodyH*0.68+bob*0.5;
+
+  ctx.save();
+  ctx.lineWidth=3*scale;
+  ctx.strokeStyle=outlineCol;
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+
+  // Stubby Little Legs
+  ctx.fillStyle=isBubu?mainCol:darkCol;
+  ctx.beginPath();
+  ctx.ellipse(cx-22*scale,groundY-10*scale,13*scale,11*scale,0,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(cx+22*scale,groundY-10*scale,13*scale,11*scale,0,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
+
+  // Chubby Pear-Shaped Torso
+  ctx.fillStyle=mainCol;
+  ctx.beginPath();
+  ctx.ellipse(cx,bodyY,bodyW,bodyH,0,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
+
+  // Panda Dark Chest/Shoulder Band (authentic Dudu detail)
+  if(!isBubu){
+    ctx.fillStyle=darkCol;
+    ctx.beginPath();
+    ctx.ellipse(cx,bodyY-bodyH*0.48,bodyW*0.72,14*scale,0,0,Math.PI*2);
+    ctx.fill();
+  }else{
+    // Bubu soft cream belly patch
+    ctx.fillStyle='#e6be94';
+    ctx.beginPath();
+    ctx.ellipse(cx,bodyY+6*scale,bodyW*0.55,bodyH*0.55,0,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // Round Ears
+  const earR=15*scale;
+  [-1,1].forEach(dir=>{
+    const ex=cx+dir*35*scale;
+    const ey=headY-33*scale;
+    ctx.fillStyle=isBubu?mainCol:darkCol;
+    ctx.beginPath();
+    ctx.arc(ex,ey,earR,0,Math.PI*2);
+    ctx.fill();ctx.stroke();
+
+    if(isBubu){
+      ctx.fillStyle=darkCol;
+      ctx.beginPath();
+      ctx.arc(ex,ey,earR*0.55,0,Math.PI*2);
+      ctx.fill();
+    }
+  });
+
+  // Chubby Round Head (slightly wider cheeks)
+  ctx.fillStyle=mainCol;
+  ctx.beginPath();
+  ctx.ellipse(cx,headY,headR*1.08,headR*0.95,0,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
+
+  // Dudu Signature Tilted Panda Eye Patches
+  if(!isBubu){
+    ctx.fillStyle=darkCol;
+    ctx.beginPath();
+    ctx.ellipse(cx-19*scale,headY-2*scale,13*scale,10*scale,-0.32,0,Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx+19*scale,headY-2*scale,13*scale,10*scale,0.32,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // Rosy Pink Cheeks
+  ctx.fillStyle='rgba(251,113,133,0.62)';
+  ctx.beginPath();
+  ctx.ellipse(cx-29*scale,headY+10*scale,9*scale,5.5*scale,0,0,Math.PI*2);
+  ctx.ellipse(cx+29*scale,headY+10*scale,9*scale,5.5*scale,0,0,Math.PI*2);
+  ctx.fill();
+
+  // Expressive Eyes
+  const eyeCol=isBubu?'#1e1619':'#ffffff';
+  ctx.fillStyle=eyeCol;
+  ctx.strokeStyle=eyeCol;
+  if(pose==='happy'){
+    // Happy curved arcs ^_^
+    ctx.beginPath();
+    ctx.arc(cx-18*scale,headY-2*scale,5.5*scale,Math.PI*1.1,Math.PI*1.9);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx+18*scale,headY-2*scale,5.5*scale,Math.PI*1.1,Math.PI*1.9);
+    ctx.stroke();
+  }else if(pose==='wink'){
+    ctx.beginPath();
+    ctx.arc(cx-18*scale,headY-2*scale,4.2*scale,0,Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx+18*scale,headY-2*scale,5.5*scale,Math.PI*1.1,Math.PI*1.9);
+    ctx.stroke();
+  }else{
+    ctx.beginPath();
+    ctx.arc(cx-18*scale,headY-2*scale,4.2*scale,0,Math.PI*2);
+    ctx.arc(cx+18*scale,headY-2*scale,4.2*scale,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // Cute Nose + Signature Bubu/Dudu 'ω' Cat-Bear Mouth
+  ctx.fillStyle='#1e1619';
+  ctx.strokeStyle='#1e1619';
+  ctx.beginPath();
+  ctx.ellipse(cx,headY+6*scale,4.5*scale,3*scale,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx-4.5*scale,headY+11*scale,4.5*scale,0,Math.PI);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx+4.5*scale,headY+11*scale,4.5*scale,0,Math.PI);
+  ctx.stroke();
+
+  // Stubby Little Arms
+  const armCol=isBubu?mainCol:darkCol;
+  ctx.fillStyle=armCol;
+  ctx.strokeStyle=outlineCol;
+
+  // Left arm
+  ctx.save();
+  ctx.translate(cx-bodyW*0.85,bodyY-10*scale);
+  const lAng=pose==='wave'&&isBubu?-1.1+Math.sin(ts*0.012)*0.35:0.35;
+  ctx.rotate(lAng);
+  ctx.beginPath();
+  ctx.ellipse(-10*scale,0,15*scale,9*scale,0,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
+  ctx.restore();
+
+  // Right arm
+  ctx.save();
+  ctx.translate(cx+bodyW*0.85,bodyY-10*scale);
+  const rAng=pose==='wave'&&!isBubu?1.1+Math.cos(ts*0.012)*0.35:-0.35;
+  ctx.rotate(rAng);
+  ctx.beginPath();
+  ctx.ellipse(10*scale,0,15*scale,9*scale,0,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+const particles=Array.from({length:22},()=>({
+  x:Math.random(),y:Math.random(),
+  vy:0.004+Math.random()*0.005,
+  p:Math.random()*Math.PI*2
+}));
+
+function render(ts){
+  const el=(ts-sceneTime)*0.001;
+  const mode=scenes[idx].mode;
+  ctx.clearRect(0,0,W,H);
+
+  const groundY=H*0.82;
+  const sc=Math.min(W,H)/390;
+
+  // Soft Ground Shadow & Horizon
+  ctx.strokeStyle='rgba(244,63,94,0.32)';
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.moveTo(W*0.08,groundY);
+  ctx.lineTo(W*0.92,groundY);
+  ctx.stroke();
+
+  let spread=W*0.18;
+  let bubuPose='normal';
+  let duduPose='normal';
+
+  if(mode==='wave'){
+    bubuPose='wave';
+    duduPose='wave';
+  }else if(mode==='snack'){
+    spread=W*0.16;
+    bubuPose='happy';
+    duduPose='happy';
+  }else if(mode==='tease'){
+    spread=W*0.15+Math.sin(ts*0.01)*10;
+    bubuPose='happy';
+    duduPose='wink';
+  }else if(mode==='umbrella'){
+    spread=W*0.125;
+    bubuPose='happy';
+    duduPose='happy';
+  }else if(mode==='hug'){
+    const pull=Math.min(1,el*2.5);
+    spread=W*(0.18-pull*0.075);
+    bubuPose='happy';
+    duduPose='happy';
+  }else if(mode==='celebrate'){
+    spread=W*0.14;
+    bubuPose='wave';
+    duduPose='wave';
+  }
+
+  // Raindrops in umbrella scene
+  if(mode==='umbrella'){
+    ctx.strokeStyle='rgba(147,197,253,0.45)';
+    ctx.lineWidth=2;
+    particles.forEach(p=>{
+      p.y+=p.vy;
+      if(p.y>0.82)p.y=0.05;
+      const rx=p.x*W,ry=p.y*H;
+      ctx.beginPath();
+      ctx.moveTo(rx,ry);
+      ctx.lineTo(rx-4,ry+14);
+      ctx.stroke();
+    });
+  }
+
+  // Draw Bubu (Left) & Dudu (Right)
+  drawBubuDudu(W*0.5-spread,groundY,sc,'bubu',bubuPose,ts);
+  drawBubuDudu(W*0.5+spread,groundY,sc,'dudu',duduPose,ts);
+
+  // Scene Props
+  if(mode==='snack'){
+    // Glowing Strawberry Cake / Treat between them
+    const sy=groundY-55*sc+Math.sin(ts*0.006)*4;
+    ctx.save();
+    ctx.fillStyle='#f43f5e';
+    ctx.shadowColor='#f43f5e';
+    ctx.shadowBlur=16;
+    ctx.beginPath();
+    ctx.arc(W*0.5,sy,15*sc,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle='#10b981';
+    ctx.beginPath();
+    ctx.ellipse(W*0.5+3*sc,sy-14*sc,8*sc,4*sc,-0.4,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }else if(mode==='umbrella'){
+    // Crimson & Gold Umbrella above both
+    const uy=groundY-148*sc;
+    ctx.save();
+    ctx.strokeStyle='#fcd34d';
+    ctx.lineWidth=4*sc;
+    ctx.beginPath();
+    ctx.moveTo(W*0.5,uy);
+    ctx.lineTo(W*0.5,groundY-45*sc);
+    ctx.stroke();
+
+    ctx.fillStyle='#e11d48';
+    ctx.strokeStyle='#fcd34d';
+    ctx.lineWidth=3*sc;
+    ctx.beginPath();
+    ctx.arc(W*0.5,uy,88*sc,Math.PI,0);
+    ctx.closePath();
+    ctx.fill();ctx.stroke();
+    ctx.restore();
+  }else{
+    // Floating Hearts / Sparkles
+    particles.slice(0,14).forEach(p=>{
+      p.y-=p.vy*0.35;
+      if(p.y<0.1)p.y=0.76;
+      const hx=(p.x*0.76+0.12)*W+Math.sin(ts*0.003+p.p)*10;
+      const hy=p.y*H;
+      ctx.save();
+      ctx.globalAlpha=0.65;
+      ctx.fillStyle=mode==='celebrate'?'#fcd34d':'#fb7185';
+      ctx.font=`800 ${Math.round(18*sc)}px sans-serif`;
+      ctx.textAlign='center';
+      ctx.fillText(mode==='celebrate'?'✦':'♥',hx,hy);
+      ctx.restore();
+    });
+  }
+
+  requestAnimationFrame(render);
+}
+
+updateUI();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
